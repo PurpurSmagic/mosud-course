@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'lab[0-9][0-9]/*.sql'
+      - 'lab12/run_sessions.py'
       - '.github/workflows/sql-results.yml'
   workflow_dispatch:
 
@@ -85,3 +86,16 @@ jobs:
               printf '%s\n\n' '~~~~'
             } >> "$GITHUB_STEP_SUMMARY"
           done
+
+      - name: Практика 12 — два сеанса PostgreSQL
+        env:
+          PGPORT: ${{ job.services.postgres.ports['5432'] }}
+        run: |
+          report="$RUNNER_TEMP/lab12-sessions.txt"
+          python3 lab12/run_sessions.py | tee "$report"
+          {
+            printf '## Практика 12 — сеансы A и B\n\n'
+            printf '%s\n' '~~~~text'
+            cat "$report"
+            printf '%s\n' '~~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
